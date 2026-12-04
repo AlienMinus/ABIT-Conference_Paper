@@ -95,6 +95,31 @@ const authorGuideIntents = [
   },
 ]
 
+const getBankDetailsText = () => {
+  const bank = registrationData.bankDetails
+  if (!bank) return ''
+
+  const detailLines = bank.details.map(({ label, value }) => `- **${label}:** ${value}`).join('\n')
+  const addressLines = bank.beneficiaryAddress
+    ? `\n- **${bank.beneficiaryAddress.title}:** ${bank.beneficiaryAddress.lines.join(' ')}`
+    : ''
+  const deadlineLine = bank.registrationDeadline
+    ? `\n- **${bank.registrationDeadline.title}:** ${bank.registrationDeadline.date} (${bank.registrationDeadline.note})`
+    : ''
+
+  return `**${bank.paymentMethodTitle || 'Payment Method'}:** ${bank.paymentMethodBadge || 'Bank Transfer'} (${bank.logoAlt || 'Bank'})\n${detailLines}${addressLines}${deadlineLine}`
+}
+
+const getRegistrationLinkButton = () => (
+  <Link
+    to="/for-authors/registration"
+    className="chatbot-btn"
+    style={{ display: 'inline-block', marginTop: '10px', padding: '8px 15px', backgroundColor: 'var(--primary-color)', color: '#fff', textDecoration: 'none', borderRadius: '5px' }}
+  >
+    Go to Registration
+  </Link>
+)
+
 const getAuthorGuideResponse = (guide) => {
   const steps = guide.steps
     .map((step, index) => `${index + 1}. **${step.title}** — ${step.description}`)
@@ -106,7 +131,9 @@ const getAuthorGuideResponse = (guide) => {
         ? `\n\n**Video:** ${presentationGuidelinesData.video.specs
             .map(({ label, value }) => `${label}: ${value}`)
             .join(' · ')}. ${presentationGuidelinesData.video.instructions.join(' ')}`
-        : ''
+        : guide.id === 'registration'
+          ? `\n\n${getBankDetailsText()}`
+          : ''
   const copyText = `**${guide.title}**\n\n${steps}${supplementalText}`
 
   return {
@@ -378,6 +405,22 @@ const Chatbot = () => {
         ),
       }
     }
+    // Registration Deadline specifically
+    if (
+      lowerInput.includes('deadline') &&
+      (lowerInput.includes('register') || lowerInput.includes('registration'))
+    ) {
+      const bankText = getBankDetailsText()
+      const deadline = registrationData.bankDetails?.registrationDeadline
+      const responseText = deadline
+        ? `**${deadline.title}:** **${deadline.date}**\n\n${deadline.note}\n\n${bankText}`
+        : bankText
+      return {
+        text: responseText,
+        copyText: responseText,
+        component: getRegistrationLinkButton(),
+      }
+    }
     // Important Dates
     if (lowerInput.includes('date') || lowerInput.includes('deadline') || lowerInput.includes('when')) {
       const datesList = importantDates.map(d => `- ${d.title}: ${d.date}`).join('\n')
@@ -406,8 +449,31 @@ const Chatbot = () => {
         )
       }
     } 
+    // Bank / Payment / Beneficiary Address
+    else if (
+      lowerInput.includes('bank') ||
+      lowerInput.includes('ifsc') ||
+      lowerInput.includes('beneficiary') ||
+      lowerInput.includes('payment') ||
+      lowerInput.includes('neft') ||
+      lowerInput.includes('rtgs') ||
+      lowerInput.includes('imps') ||
+      (/\baccount\b/.test(lowerInput) && !lowerInput.includes('cmt'))
+    ) {
+      const bankText = getBankDetailsText()
+      return {
+        text: `Here are the **${registrationData.bankDetails?.title || 'Account Details'}** for registration fee payment:\n\n${bankText}`,
+        copyText: bankText,
+        component: getRegistrationLinkButton(),
+      }
+    }
     // Venue
-    else if (lowerInput.includes('venue') || lowerInput.includes('where') || lowerInput.includes('location') || lowerInput.includes('address')) {
+    else if (
+      lowerInput.includes('venue') ||
+      lowerInput.includes('where') ||
+      lowerInput.includes('location') ||
+      (lowerInput.includes('address') && !lowerInput.includes('beneficiary') && !lowerInput.includes('bank'))
+    ) {
       return {
         text: `**${venueData.header.description}**\n\n**Address:** ${venueData.content.address.details.join(', ')}`,
         component: (
@@ -498,11 +564,42 @@ const Chatbot = () => {
     }
     // Registration
     else if (lowerInput.includes('register') || lowerInput.includes('fee') || lowerInput.includes('cost') || lowerInput.includes('price')) {
+      const feeRows = registrationData.table.rows
+        .map((row) => `- **${row.category}:** ${row.values[0]} (Indian Author) / ${row.values[1]} (Foreign Author)`)
+        .join('\n')
+      const notesText = registrationData.notes.list.map((item) => `- ${item}`).join('\n')
+      const bankText = getBankDetailsText()
+      const copyText = `${registrationData.description}\n\n**${registrationData.feeTitle}**\n${feeRows}\n\n${bankText}\n\n**${registrationData.notes.title}**\n${notesText}`
+
       return {
-        text: `${registrationData.description}\n\nPlease visit the **Registration** page for the detailed fee structure.`,
+        text: `${registrationData.description}\n\n${bankText}`,
+        copyText,
         component: (
-          <Link to="/for-authors/registration" className="chatbot-btn" style={{ display: 'inline-block', marginTop: '10px', padding: '8px 15px', backgroundColor: 'var(--primary-color)', color: '#fff', textDecoration: 'none', borderRadius: '5px' }}>Go to Registration</Link>
-        )
+          <div>
+            <div className="chatbot-table-wrapper">
+              <table className="chatbot-table" style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid #ccc' }}>
+                    {registrationData.table.headers.map((header, idx) => (
+                      <th key={idx} style={{ textAlign: 'left', padding: '5px' }}>{header.text}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {registrationData.table.rows.map((row, idx) => (
+                    <tr key={idx} style={{ borderBottom: '1px solid #eee' }}>
+                      <td style={{ padding: '5px' }}><strong>{row.category}</strong></td>
+                      {row.values.map((val, valIdx) => (
+                        <td key={valIdx} style={{ padding: '5px' }}>{val}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {getRegistrationLinkButton()}
+          </div>
+        ),
       }
     } 
     // Call for Papers / Tracks

@@ -218,6 +218,58 @@ body.light-mode .ps-publication-logo img {
   box-shadow: none;
 }
 
+/* Registration Bank Details Light Mode Overrides */
+body.light-mode .reg-bank-card {
+  background: #ffffff;
+  border: 1px solid rgba(98, 0, 234, 0.16);
+  box-shadow: 0 10px 30px rgba(98, 0, 234, 0.08);
+}
+
+body.light-mode .reg-bank-card:hover {
+  border-color: rgba(98, 0, 234, 0.35);
+  box-shadow: 0 14px 36px rgba(98, 0, 234, 0.14);
+}
+
+body.light-mode .reg-bank-subheader {
+  border-bottom-color: rgba(98, 0, 234, 0.12);
+}
+
+body.light-mode .reg-bank-badge {
+  color: var(--neon-purple);
+  background: rgba(98, 0, 234, 0.08);
+  border-color: rgba(98, 0, 234, 0.24);
+}
+
+body.light-mode .reg-bank-box,
+body.light-mode .reg-bank-detail-item,
+body.light-mode .reg-bank-meta-box {
+  background: #f8f9fc;
+  border: 1px solid rgba(98, 0, 234, 0.12);
+  box-shadow: none;
+}
+
+body.light-mode .reg-bank-logo-box {
+  background: #ffffff;
+  border: 1px solid rgba(98, 0, 234, 0.12);
+  box-shadow: none;
+}
+
+body.light-mode .reg-bank-label {
+  color: var(--neon-purple);
+}
+
+body.light-mode .reg-bank-copy-btn {
+  background: rgba(98, 0, 234, 0.08);
+  border-color: rgba(98, 0, 234, 0.22);
+  color: var(--neon-purple);
+}
+
+body.light-mode .reg-bank-copy-btn:hover {
+  background: var(--neon-purple);
+  border-color: var(--neon-purple);
+  color: #ffffff;
+}
+
 /* Call For Paper Tracks in Light Mode */
 body.light-mode .cfp-track-item {
   background: #f8f9fa;

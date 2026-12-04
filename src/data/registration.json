@@ -21,6 +21,31 @@
       "Co-authors who wish to attend the conference in offline mode must register under the Attendee category."
     ]
   },
+  "bankDetails": {
+    "title": "Account Details",
+    "paymentMethodTitle": "Payment Method",
+    "paymentMethodBadge": "Bank Transfer",
+    "logo": "/assets/images/bank.png",
+    "logoAlt": "Union Bank of India",
+    "details": [
+      { "label": "Account Name", "value": "SAGAR2027" },
+      { "label": "Account No", "value": "718102010002662", "copyable": true },
+      { "label": "IFSC Code", "value": "UBIN0571814", "copyable": true }
+    ],
+    "beneficiaryAddress": {
+      "title": "Beneficiary Address",
+      "lines": [
+        "Ajay Binay Institute of Technology (Autonomous),",
+        "Markat Nagar, Kataka Development Authority, Sector - 1,",
+        "Kataka - 753014, Odisha, INDIA."
+      ]
+    },
+    "registrationDeadline": {
+      "title": "Paper Registration Deadline",
+      "date": "January 27, 2027",
+      "note": "At least one author must register for paper inclusion."
+    }
+  },
   "registrationLink": {
     "text": "Register Now",
     "url": "#",

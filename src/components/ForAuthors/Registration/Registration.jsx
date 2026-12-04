@@ -1,10 +1,24 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { FaCopy, FaCheck } from 'react-icons/fa'
 import './Registration.css'
 import registrationData from '../../../data/registration.json'
 import IconMapper from '../../IconMapper/IconMapper'
 
 const Registration = () => {
-  const { title, description, feeTitle, table, notes, registrationLink } = registrationData
+  const { title, description, feeTitle, table, notes, bankDetails, registrationLink } = registrationData
+  const [copiedField, setCopiedField] = useState(null)
+
+  const handleCopy = async (label, value) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopiedField(label)
+      setTimeout(() => {
+        setCopiedField((prev) => (prev === label ? null : prev))
+      }, 2000)
+    } catch {
+      // Clipboard API unavailable; ignore silently
+    }
+  }
 
   return (
     <div className="registration-container">
@@ -51,6 +65,80 @@ const Registration = () => {
           ))}
         </ul>
       </div>
+
+      {bankDetails && (
+        <div className="registration-section">
+          <h2>{bankDetails.title}</h2>
+          <div className="reg-bank-card">
+            {(bankDetails.paymentMethodTitle || bankDetails.paymentMethodBadge) && (
+              <div className="reg-bank-subheader">
+                {bankDetails.paymentMethodTitle && (
+                  <h3 className="reg-bank-subheading">{bankDetails.paymentMethodTitle}</h3>
+                )}
+                {bankDetails.paymentMethodBadge && (
+                  <span className="reg-bank-badge">{bankDetails.paymentMethodBadge}</span>
+                )}
+              </div>
+            )}
+            <div className="reg-bank-grid">
+              {bankDetails.logo && (
+                <div className="reg-bank-box reg-bank-logo-box">
+                  <img src={bankDetails.logo} alt={bankDetails.logoAlt || 'Bank Logo'} />
+                </div>
+              )}
+              {bankDetails.details.map((item, index) => (
+                <div key={index} className="reg-bank-box reg-bank-detail-item">
+                  <span className="reg-bank-label">{item.label}</span>
+                  <div className="reg-bank-value-row">
+                    <span className="reg-bank-value">{item.value}</span>
+                    {item.copyable && (
+                      <button
+                        type="button"
+                        className="reg-bank-copy-btn"
+                        onClick={() => handleCopy(item.label, item.value)}
+                        aria-label={`Copy ${item.label}`}
+                        title={`Copy ${item.label}`}
+                      >
+                        {copiedField === item.label ? <FaCheck /> : <FaCopy />}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {(bankDetails.beneficiaryAddress || bankDetails.registrationDeadline) && (
+              <div className="reg-bank-meta-grid">
+                {bankDetails.beneficiaryAddress && (
+                  <div className="reg-bank-box reg-bank-meta-box">
+                    <span className="reg-bank-label">{bankDetails.beneficiaryAddress.title}</span>
+                    <p className="reg-bank-address-lines">
+                      {bankDetails.beneficiaryAddress.lines.map((line, idx) => (
+                        <React.Fragment key={idx}>
+                          {line}
+                          {idx < bankDetails.beneficiaryAddress.lines.length - 1 && <br />}
+                        </React.Fragment>
+                      ))}
+                    </p>
+                  </div>
+                )}
+
+                {bankDetails.registrationDeadline && (
+                  <div className="reg-bank-box reg-bank-meta-box">
+                    <span className="reg-bank-label">{bankDetails.registrationDeadline.title}</span>
+                    <div className="reg-bank-value-row">
+                      <span className="reg-bank-value">{bankDetails.registrationDeadline.date}</span>
+                    </div>
+                    {bankDetails.registrationDeadline.note && (
+                      <p className="reg-bank-subnote">{bankDetails.registrationDeadline.note}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="registration-action">
         <button className="reg-btn" disabled style={{ cursor: 'not-allowed', opacity: 0.5, border: 'none' }}>
