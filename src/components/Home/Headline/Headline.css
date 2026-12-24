@@ -56,6 +56,10 @@
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 2px;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
 }
 
 @keyframes headline-scroll {

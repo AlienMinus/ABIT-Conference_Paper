@@ -69,7 +69,7 @@ const PaperSubmission = () => {
               <img src={publication.image} alt={publication.imageAlt || "Bentham Science"} />
             </div>
           )}
-          <p dangerouslySetInnerHTML={{ __html: publication.description }}></p>
+          <div className="ps-publication-description" dangerouslySetInnerHTML={{ __html: publication.description }}></div>
           {Array.isArray(publication.features) && publication.features.length > 0 ? (
             <ul className="ps-check-list">
               {publication.features.map((feature, index) => (

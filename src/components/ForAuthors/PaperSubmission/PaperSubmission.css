@@ -154,6 +154,21 @@
   color: var(--text-secondary);
 }
 
+.ps-publication-description {
+  margin-bottom: 2rem;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.ps-publication-description p {
+  margin: 0 0 1rem;
+}
+
+.ps-theme-title {
+  color: var(--neon-purple);
+}
+
 .ps-publication-logo {
   margin-bottom: 1.5rem;
   display: flex;
